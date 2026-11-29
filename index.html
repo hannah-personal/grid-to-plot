@@ -1,345 +1,132 @@
-<html>
-    <head>
-        <style>
-            #grid {
-            font-size: 0;
-            margin: 0 0 10px 0;
-            }
-            #grid > ul {
-            padding: 0;
-            margin: 0;
-            }
-            #grid > ul > li {
-            overflow: hidden;
-            display: inline-block;
-            width: 20px;
-            height: 200px;
-            margin: 0;
-            }
-            #grid > ul > li > ul {
-            padding: 0;
-            margin: 0;
-            }
-            #grid > ul > li > ul > li {
-            border: 1px solid #fff;
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            overflow: hidden;
-            cursor: url('pencil.png'),auto;
-            background-color: #eee;
-            }
-            #palette li {
-            height: 25px !important;
-            width: 25px !important;
-            margin: 2px !important;
-            overflow: hidden;
-            font-size: xx-small !important;
-            border: 2px solid #808080;
-            cursor: url('eyedropper.png'),auto;
-            color: black;
-            }
-            textarea {
-            font-family: monospace;
-            font-size: small !important;
-            display: block;
-            margin: 0 0 10px 0;
-            border: 1px solid black;
-            }
-            .activePalette {
-            border: 2px solid coral !important;
-            }
-        </style>
-        <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
-    </head>
-    <body ng-app="exampleModule" ng-controller="exampleController as vm">
-        <p class="p-20 font-sans text-2xl font-light tracking-wider text-center align-text-bottom">GitHub Contribution Map Configurator</p>
-        <div ng-if="vm.width">
-            <div class="p-2 font-sans text-md font-light text-center">
-                <p>
-                    + CLick Randomize to fill every square with a random colour.
-                </p>
-                <p>
-                    + Click From Script to fill the squares from the example array in the code.
-                </p>
-                <br>
-                <p>
-                    + You can edit the grid by either of the following methods:
-                </p>
-                <p>
-                    > Editing the text area, replacing a number with 0, 1, 2, 3 or 4 then clicking Generate.
-                </p>
-                <p>
-                    > Selecting a colour on the right, and clicking on the square you wish to colour.
-                </p>
-                <br>
-                <p>
-                    When you are all done, clicking export will start to generate your script.
-                </p>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>GitHub Contribution Map</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body ng-app="gridApp" ng-controller="DesignerController as vm" ng-class="{dark: vm.darkMode}">
+    <header class="page-header">
+        <h1>GitHub Contribution Map Configurator</h1>
+        <button class="control theme-toggle" ng-click="vm.toggleDarkMode()" role="switch" aria-checked="{{vm.darkMode}}">
+            <i class="bi" ng-class="vm.darkMode ? 'bi-sun' : 'bi-moon'"></i>{{vm.darkMode ? 'Light mode' : 'Dark mode'}}
+        </button>
+    </header>
+
+    <div class="instructions">
+        <p>1. Pick a shade under the grid and click squares to draw.</p>
+        <p>2. Create an empty repo on GitHub, then click Export.</p>
+        <p>3. Double-click the downloaded paint-grid.bat.</p>
+    </div>
+
+    <main>
+        <div ng-style="{width: vm.designerWidth() + 'px'}">
+            <div class="row centred quick-dates">
+                <button class="control" ng-click="vm.useLastTwelveMonths()">Last 12 months</button>
+                <label>Year
+                    <select class="control" ng-model="vm.yearPicker" ng-change="vm.useYear()" ng-options="year for year in vm.yearOptions">
+                        <option value="">Pick a year</option>
+                    </select>
+                </label>
             </div>
-            <div class="p-10 flex justify-center">
-                <table>
-                    <tr>
-                        <td>
-                            <div id="grid">
-                                <ul>
-                                    <li ng-repeat="num in vm.iteratingArray"> <!--/////////////////////// Move into columns ////////////////////-->
-                                        <ul>
-                                            <li class="pixel" ng-style="{'background-color': vm.current_ColourArray[0][num]}" ng-click="vm.changeSquareColour(0, num)"></li>
-                                            <li class="pixel" ng-style="{'background-color': vm.current_ColourArray[1][num]}" ng-click="vm.changeSquareColour(1, num)"></li>
-                                            <li class="pixel" ng-style="{'background-color': vm.current_ColourArray[2][num]}" ng-click="vm.changeSquareColour(2, num)"></li>
-                                            <li class="pixel" ng-style="{'background-color': vm.current_ColourArray[3][num]}" ng-click="vm.changeSquareColour(3, num)"></li>
-                                            <li class="pixel" ng-style="{'background-color': vm.current_ColourArray[4][num]}" ng-click="vm.changeSquareColour(4, num)"></li>
-                                            <li class="pixel" ng-style="{'background-color': vm.current_ColourArray[5][num]}" ng-click="vm.changeSquareColour(5, num)"></li>
-                                            <li class="pixel" ng-style="{'background-color': vm.current_ColourArray[6][num]}" ng-click="vm.changeSquareColour(6, num)"></li>
-                                        </ul>
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                        <td class="justify-left align-top">
-                            <div style="min-width: 40px !important; padding-top: 2px" class="px-6"> <!--/////////////////////// Move into columns ////////////////////-->
-                                <ul id="palette">
-                                    <li ng-style="{'background-color': vm.colourScheme[0]}" ng-click="vm.switchActiveColour(0)" id="palette0" class="activePalette">
-                                        0
-                                    </li>
-                                    <li ng-style="{'background-color': vm.colourScheme[1]}" ng-click="vm.switchActiveColour(1)" id="palette1">
-                                        1
-                                    </li>
-                                    <li ng-style="{'background-color': vm.colourScheme[2]}" ng-click="vm.switchActiveColour(2)" id="palette2">
-                                        2
-                                    </li>
-                                    <li ng-style="{'background-color': vm.colourScheme[3]}" ng-click="vm.switchActiveColour(3)" id="palette3">
-                                        3
-                                    </li>
-                                    <li ng-style="{'background-color': vm.colourScheme[4]}" ng-click="vm.switchActiveColour(4)" id="palette4">
-                                        4
-                                    </li>
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <textarea id="textArea" class="tracking-widest" ng-model="vm.current_NumberString" ng-style="{'min-width': vm.width*20, 'min-height': 140, 'padding-left': 5}"></textarea>
-                        </td>
-                        <td class="p-3 pl-6 text-sm">
-                            <div class="flex justify-center">
-                                <div class="bg-white border border-gray-300">
-                                    <ul class="divide-y divide-gray-300">
-                                        <li class="p-2 hover:bg-gray-50 cursor-pointer">
-                                            <button ng-click="vm.randomizeSquareColour()" style="width: 100%; text-align: left;">Randomize</button>
-                                        </li>
-                                        <li class="p-2 hover:bg-gray-50 cursor-pointer">
-                                            <button ng-click="vm.squareColourFromFile()" style="width: 100%; text-align: left;">From Script</button>
-                                        </li>
-                                        <li class="p-2 hover:bg-gray-50 cursor-pointer">
-                                            <button ng-click="vm.clear()" style="width: 100%; text-align: left;">Reset</button>
-                                        </li>
-                                        <li class="p-2 hover:bg-gray-50 cursor-pointer">
-                                            <button style="width: 100%; text-align: left;" disabled>Export</button>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="p-2 text-sm">
-                            <div class="flex justify-center">
-                                <div class="bg-white border border-gray-300">
-                                    <button ng-click="vm.updateColourByText()" class="p-3 py-16 hover:bg-gray-50 cursor-pointer">Generate</button>
-                                </div>
-                            </div>
-                            
-                        </td>
-                    </tr>
-                </table>
+            <div class="row centred date-range">
+                <label>Starts (Sunday)
+                    <input type="date" class="control" ng-model="vm.startInput" ng-change="vm.setStartFromInput()" ng-blur="vm.refreshDates()">
+                </label>
+                <label>Ends (Saturday)
+                    <input type="date" class="control" ng-model="vm.endInput" ng-change="vm.setEndFromInput()" ng-blur="vm.refreshDates()">
+                </label>
+            </div>
+            <div class="row spread week-controls">
+                <div>
+                    <button class="control week-button" ng-click="vm.addWeek('start')" aria-label="Add a week at the start">+</button>
+                    <button class="control week-button" ng-click="vm.removeWeek('start')" ng-disabled="vm.width <= 1" aria-label="Remove the first week">&minus;</button>
+                </div>
+                <div class="muted">{{vm.width}} weeks<span ng-if="vm.year"> &middot; all of {{vm.year}}</span></div>
+                <div>
+                    <button class="control week-button" ng-click="vm.removeWeek('end')" ng-disabled="vm.width <= 1" aria-label="Remove the last week">&minus;</button>
+                    <button class="control week-button" ng-click="vm.addWeek('end')" aria-label="Add a week at the end">+</button>
+                </div>
+            </div>
+
+            <div class="month-labels">
+                <span ng-repeat="label in vm.monthLabels track by $index">{{label}}</span>
+            </div>
+            <div class="design-grid">
+                <div class="week" ng-repeat="week in vm.weeks">
+                    <div class="square" ng-repeat="day in vm.days"
+                         ng-class="{outside: vm.isOutsideYear(week, day)}"
+                         ng-style="{'background-color': vm.colours[vm.grid[day][week]]}"
+                         ng-click="vm.paintSquare(day, week)"></div>
+                </div>
+            </div>
+
+            <div class="row spread draw-controls">
+                <div class="row draw-actions">
+                    <button class="control" ng-click="vm.randomise()">Randomise</button>
+                    <label class="density">
+                        <span class="muted">Sparse</span>
+                        <input type="range" min="5" max="100" step="5" ng-model="vm.density" aria-label="Randomise density">
+                        <span class="muted">Busy</span>
+                    </label>
+                    <span class="divider"></span>
+                    <button class="control" ng-click="vm.clear()">Clear</button>
+                </div>
+                <div class="legend">
+                    <span class="muted">Less</span>
+                    <button class="swatch" ng-repeat="shade in vm.shades" ng-click="vm.shade = shade"
+                            ng-class="{selected: vm.shade === shade}"
+                            ng-style="{'background-color': vm.colours[shade]}"
+                            aria-pressed="{{vm.shade === shade}}" aria-label="Shade {{shade}}"></button>
+                    <span class="muted">More</span>
+                </div>
+            </div>
+
+            <div class="row end export">
+                <label>Repo
+                    <input type="text" class="control repo-input" ng-model="vm.repoUrl"
+                           placeholder="Clone URL (optional)" spellcheck="false" autocomplete="off">
+                </label>
+                <button class="export-button" ng-click="vm.exportGrid()" ng-disabled="!vm.canExport()">
+                    <i class="bi bi-download"></i>Export
+                </button>
+            </div>
+            <p class="note error repo-error" ng-if="!vm.isRepoUrlValid()">
+                That isn't a clone URL. Use one like https://github.com/you/repo.git, or leave it blank to be asked when it runs.
+            </p>
+
+            <div class="settings">
+                <details>
+                    <summary>Commit levels</summary>
+                    <label class="busy-day">Most commits you make in a busy day
+                        <input type="number" min="0" max="100" step="1" class="control" ng-model="vm.busyDay">
+                    </label>
+                    <!-- Compared with null: watching the array itself makes Angular loop forever, as it's a new array on every check. -->
+                    <p class="note muted" ng-if="vm.commitLevels() !== null">
+                        Shades 1&ndash;4: {{vm.commitLevels().slice(1).join(' / ')}} commits a day<span class="total" ng-if="vm.totalCommits() > 0">{{vm.totalCommits() | number}} commits in total</span>
+                    </p>
+                    <p class="note error" ng-if="!vm.commitLevels()">Enter a whole number from 0 to 100.</p>
+                </details>
+                <details>
+                    <summary>Design as text</summary>
+                    <p class="note muted text-help">
+                        One row per weekday (Sunday first), one number 0&ndash;4 per week. Copy it to save or share a design, or paste one in and click Apply.
+                    </p>
+                    <textarea class="control" ng-model="vm.gridText" ng-change="vm.textError = ''"></textarea>
+                    <div class="row text-actions">
+                        <button class="control" ng-click="vm.applyText()">Apply</button>
+                        <button class="control" ng-click="vm.copyText()">{{vm.copied ? 'Copied' : 'Copy'}}</button>
+                        <span class="error" ng-if="vm.textError">{{vm.textError}}</span>
+                    </div>
+                </details>
             </div>
         </div>
-        <div ng-if="!vm.width">
-            <p class="p-2 font-sans text-md font-light text-center align-text-bottom">To start, enter the width you want to work with, the standard is 52</p>
-            <div class="p-10 max-w-sm m-auto">
-                <div class="flex border-grey-light border">
-                    <input class="w-full rounded ml-1 focus:outline-none" type="text" ng-model="vm.widthString">
-                    <button class="bg-grey-lightest border-grey border-l shadow hover:bg-grey-lightest" ng-click="vm.generate()">
-                      <span class="w-auto flex justify-end items-center text-grey p-2 hover:text-grey-darkest">
-                        <i class="bi bi-chevron-right"></i>
-                      </span>
-                    </button>
-                  </div>
-              </div>
-        </div>
-    </body>
+    </main>
 
     <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
-    <script>
-        var app = angular.module('exampleModule', [])
-        app.controller("exampleController", function() {
-            var vm = this;
-
-            vm.demoArray = [
-                [0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1],
-                [0,1,1,1,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,0,1,1,1,3,3,4,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-                [1,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,2,2,0,0,0,0,1,1,3,3,4,4,4,3,1,1,1,4,1,1,1,1,2,0,0,0,0,3,1,1,1,0,0,0,0],
-                [1,1,1,1,1,1,1,1,3,4,1,1,1,1,1,2,2,2,2,2,1,1,1,3,3,3,3,4,4,4,4,3,3,3,4,3,1,1,2,2,1,1,1,3,3,4,1,1,1,1,1,0],
-                [1,1,1,1,1,1,3,3,4,4,4,4,1,2,2,2,2,2,2,2,2,2,3,3,3,3,4,4,4,4,4,3,3,3,4,4,3,2,2,2,2,1,3,3,3,4,4,4,3,1,1,1],
-                [1,1,1,3,3,3,3,4,4,4,4,4,4,4,2,2,2,2,2,2,3,3,3,3,4,4,4,4,4,4,4,4,3,4,4,4,4,4,2,3,3,3,3,3,4,4,4,4,4,4,3,1],
-                [1,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,2,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4]
-            ]
-
-            vm.colourScheme = ['ebedf0', '9be9a8', '40c463', '30a14e', '215e39']
-
-            vm.width = 0;
-            vm.widthString = '';
-            vm.iteratingArray = [];
-            vm.current_ColourArray = [];
-            vm.current_NumberArray = [];
-            vm.current_NumberString = '';
-            vm.current_SelectedColour = 0;
-            
-            vm.convertStringToArray = function (stringToBeConverted) {
-                try {
-                    return JSON.parse(stringToBeConverted);
-                }
-                catch {
-                    console.log("Unable to convert literal string to number array.")
-                }
-            }
-
-            vm.convertArrayToString = function (arrayToBeConverted) {
-                try {
-                    var stringToBeReturned = '[';
-                    for (let i=0; i<arrayToBeConverted.length; i++) {
-                        if (i == arrayToBeConverted.length-1) {
-                            stringToBeReturned += "["+arrayToBeConverted[i]+"]]";
-                        }
-                        else {
-                            stringToBeReturned += "["+arrayToBeConverted[i]+"],\n";
-                        }
-                    }
-                    return stringToBeReturned;
-                }
-                catch {
-                    console.log("Unable to convert number array to literal string.");
-                }
-            }
-
-            vm.convertNumberToColourMap = function (arrayToBeConverted) {
-                try {
-                    var arrayToBeReturned = JSON.parse(JSON.stringify(arrayToBeConverted));
-                    for (let i=0; i<arrayToBeConverted[0].length; i++) {
-                        for (let j=0; j<arrayToBeConverted.length; j++) {
-                            arrayToBeReturned[j][i] = vm.convertNumberToColour(arrayToBeConverted[j][i]);
-                        }
-                    }
-                    return arrayToBeReturned; 
-                }
-                catch {
-                    console.log("Unable to convert number array to colour map.");
-                } 
-            }
-
-            vm.convertNumberToColour = function (numberToBeConverted) {
-                switch(numberToBeConverted) {
-                    case 1:
-                        return vm.colourScheme[1];
-                    case 2:
-                        return vm.colourScheme[2];
-                    case 3:
-                        return vm.colourScheme[3];
-                    case 4:
-                        return vm.colourScheme[4];
-                    default:
-                        return vm.colourScheme[0];
-                }
-            }
-
-            vm.generate = function () {
-                try {
-                    vm.width = parseInt(vm.widthString);
-                    for (let i=0; i<vm.width; i++) {
-                        vm.iteratingArray.push(i);
-                    }
-                    vm.current_NumberArray = Array.from(Array(7), _ => Array(vm.width).fill(0));
-                    vm.current_NumberString = vm.convertArrayToString(vm.current_NumberArray);
-                    vm.current_ColourArray = vm.convertNumberToColourMap(vm.current_NumberArray);                 
-                } 
-                catch {
-                    console.log("Didn't enter positive integer number.");
-                }
-            }
-
-            vm.switchActiveColour = function(colourNumber) {
-                try {
-                    document.getElementById("palette"+vm.current_SelectedColour).classList.remove("activePalette");
-                    vm.current_SelectedColour = colourNumber;
-                    document.getElementById("palette"+ vm.current_SelectedColour).classList.add("activePalette");
-                }
-                catch {
-                    console.log("Unable to change colours??")
-                }
-            }
-
-            vm.changeSquareColour = function(row, column) {
-                try {
-                    vm.current_NumberArray[row][column] = vm.current_SelectedColour;
-                    vm.current_NumberString = vm.convertArrayToString(vm.current_NumberArray);
-                    vm.current_ColourArray = vm.convertNumberToColourMap(vm.current_NumberArray);
-                }
-                catch {
-                    console.log("Didn't click on a square???? or something");
-                }
-            }
-            
-            vm.randomizeSquareColour = function () {
-                try {
-                    for (let i=0; i<vm.current_NumberArray[0].length; i++) {
-                        for (let j=0; j<vm.current_NumberArray.length; j++) {
-                            vm.current_NumberArray[j][i] = Math.floor(Math.random() * 5);
-                        }
-                    }
-                    vm.current_NumberString = vm.convertArrayToString(vm.current_NumberArray);
-                    vm.current_ColourArray = vm.convertNumberToColourMap(vm.current_NumberArray);
-                }
-                catch {
-                    console.log("something went wrong colouring all these squares");
-                }
-            }
-
-            vm.squareColourFromFile = function () {
-                try {
-                    for (let i=0; i<vm.current_NumberArray.length; i++) {
-                        vm.current_NumberArray[i] = JSON.parse(JSON.stringify(vm.demoArray[i].slice(0, vm.width)));
-                    }
-                    vm.current_NumberString = vm.convertArrayToString(vm.current_NumberArray);
-                    vm.current_ColourArray = vm.convertNumberToColourMap(vm.current_NumberArray);
-                }
-                catch {
-                    console.log("something went wrong with the array file.");
-                }
-            }
-
-            vm.updateColourByText = function () {
-                try {
-                    vm.current_NumberArray = vm.convertStringToArray(vm.current_NumberString);
-                    vm.current_ColourArray = vm.convertNumberToColourMap(vm.current_NumberArray);
-                }
-                catch {
-                    console.log("something went wrong with generating new version.");
-                }
-            }
-            
-            vm.clear = function () {
-                vm.width = 0;
-                vm.widthString = '';
-                vm.iteratingArray = [];
-                vm.current_ColourArray = [];
-                vm.current_NumberArray = [];
-                vm.current_NumberString = '';
-                vm.current_SelectedColour = 0;
-            }
-
-        })
-    </script>
-
+    <script src="paint.js"></script>
+    <script src="designer.js"></script>
+</body>
 </html>
