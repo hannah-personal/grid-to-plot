@@ -16,7 +16,7 @@
     </header>
 
     <div class="instructions">
-        <p>1. Pick a shade under the grid and click squares to draw.</p>
+        <p>1. Pick a shade under the grid, then click or drag across squares to draw. Right-click to rub out.</p>
         <p>2. Create an empty repo on GitHub, then click Export.</p>
         <p>3. Double-click the downloaded paint-grid.bat.</p>
     </div>
@@ -57,9 +57,9 @@
             <div class="design-grid">
                 <div class="week" ng-repeat="week in vm.weeks">
                     <div class="square" ng-repeat="day in vm.days"
+                         data-day="{{day}}" data-week="{{week}}"
                          ng-class="{outside: vm.isOutsideYear(week, day)}"
-                         ng-style="{'background-color': vm.colours[vm.grid[day][week]]}"
-                         ng-click="vm.paintSquare(day, week)"></div>
+                         ng-style="{'background-color': vm.colours[vm.grid[day][week]]}"></div>
                 </div>
             </div>
 

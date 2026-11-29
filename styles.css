@@ -138,6 +138,7 @@ button:disabled {
 }
 
 .design-grid, .month-labels { display: flex; }
+.design-grid { touch-action: none; }
 /* Clicking the grid is drawing, so it shouldn't place a text cursor or select the labels. */
 .design-grid, .month-labels, .legend { user-select: none; }
 .week { display: flex; flex-direction: column; }

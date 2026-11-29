@@ -167,13 +167,55 @@ angular.module('gridApp', []).controller('DesignerController', ['$scope', '$q', 
     };
 
     vm.shades = [0, 1, 2, 3, 4];
-    vm.shade = 0;
+    vm.shade = 2;
 
-    vm.paintSquare = function (day, week) {
-        if (vm.isOutsideYear(week, day)) return;
-        vm.grid[day][week] = vm.shade;
+    function paintSquare(day, week, shade) {
+        if (vm.isOutsideYear(week, day) || vm.grid[day][week] === shade) return;
+        vm.grid[day][week] = shade;
         vm.setGrid(vm.grid);
-    };
+    }
+
+    const gridElement = document.querySelector('.design-grid');
+    let stroke = null;
+
+    // Found by position, as touch sends every event to the square the drag started on.
+    function squareAt(event) {
+        const square = document.elementFromPoint(event.clientX, event.clientY)?.closest('.square');
+        if (!square || !gridElement.contains(square)) return null;
+        return { day: Number(square.dataset.day), week: Number(square.dataset.week) };
+    }
+
+    // A quick drag skips squares between pointer events.
+    function paintLine(from, to, shade) {
+        const steps = Math.max(Math.abs(to.day - from.day), Math.abs(to.week - from.week));
+        for (let i = 1; i <= steps; i++) {
+            paintSquare(Math.round(from.day + (to.day - from.day) * i / steps),
+                        Math.round(from.week + (to.week - from.week) * i / steps), shade);
+        }
+    }
+
+    gridElement.addEventListener('pointerdown', function (event) {
+        if (event.button !== 0 && event.button !== 2) return;
+        const square = squareAt(event);
+        if (!square) return;
+        event.preventDefault();
+        stroke = { shade: event.button === 2 ? 0 : vm.shade, ...square };
+        $scope.$apply(() => paintSquare(square.day, square.week, stroke.shade));
+    });
+
+    document.addEventListener('pointermove', function (event) {
+        if (!stroke) return;
+        const square = squareAt(event);
+        if (!square || (square.day === stroke.day && square.week === stroke.week)) return;
+        $scope.$apply(() => paintLine(stroke, square, stroke.shade));
+        Object.assign(stroke, square);
+    });
+
+    const endStroke = () => { stroke = null; };
+    document.addEventListener('pointerup', endStroke);
+    document.addEventListener('pointercancel', endStroke);
+
+    gridElement.addEventListener('contextmenu', event => event.preventDefault());
 
     document.addEventListener('keydown', function (event) {
         const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName);

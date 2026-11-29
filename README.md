@@ -20,7 +20,7 @@ Nothing touches your real projects. The commits go into a separate repo that you
 
 ## Features
 
-- **Drawing:** pick one of five shades (or press keys `0`–`4`) and click squares. Randomise fills the grid with a busy or sparse pattern, and Clear wipes it.
+- **Drawing:** pick one of five shades (or press keys `0`–`4`), then click or drag across squares to paint. Right-click and drag to rub out. Randomise fills the grid with a busy or sparse pattern, and Clear wipes it.
 - **Dates:** show the last 12 months, like your profile does, or pick any calendar year. You can also set exact start and end dates, or add and remove weeks at either end.
 - **Commit levels:** tell it the most commits you make on a busy day, and it sets the shades high enough to stand out above your real activity.
 - **Design as text:** copy a design out as plain numbers to save or share it, or paste one in. `template.txt` has an example to try.
