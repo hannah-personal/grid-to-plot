@@ -148,6 +148,9 @@ button:disabled {
     border: 1px solid var(--page-bg);  /* the page-coloured border draws the gaps between squares */
     cursor: url('pencil.png'), auto;
 }
+body.dark .square:not(.outside) {
+    cursor: url('pencil-dark.png'), auto;
+}
 .square.outside {
     background-image: repeating-linear-gradient(45deg, transparent 0 3px, var(--hatch) 3px 4px);
     cursor: not-allowed;
@@ -174,6 +177,9 @@ button:disabled {
     padding: 0;
     border: 1px solid var(--page-bg);
     cursor: url('eyedropper.png'), auto;
+}
+body.dark .swatch {
+    cursor: url('eyedropper-dark.png'), auto;
 }
 /* Raised so the next swatch can't cover the ring. */
 .swatch.selected {
